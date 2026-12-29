@@ -1,0 +1,23 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: if [ -f videocall.zip ]; then unzip -o videocall.zip; fi
+      - name: Download PeerJS
+        run: curl -fL https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js -o app/src/main/assets/peerjs.min.js
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: videocall-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
